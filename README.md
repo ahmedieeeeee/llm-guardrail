@@ -1,33 +1,43 @@
-### Hi, I'm Ahmed👋
+# LLM Guardrail
 
-🔐 **AI Security & Cloud Governance Engineer** — currently completing my Master's in Information Technology Security at Ontario Tech University, specializing in AI-in-security and security-for-AI.
+> Defense-in-depth guardrail proxy for detecting and blocking prompt injection attacks in LLM RAG pipelines.
 
----
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Status](https://img.shields.io/badge/status-in%20development-orange.svg)](#status)
 
-**What I'm working on**
+## Why this project exists
 
-- 🛡️ Building an open-source **LLM Guardrail** — a defense-in-depth proxy for detecting prompt injection in RAG pipelines
-- ☁️ Learning **cloud policy-as-code** with Terraform + OPA
-- 🎯 Mapping AI threats to **MITRE ATLAS** and **OWASP LLM Top 10**
+Prompt injection is the **#1 risk** in the [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/). Existing solutions either:
 
-**Current focus areas**
+- Only check user input — **misses indirect injection** via retrieved documents
+- Hardcode rules — **no governance, no auditability**
+- Lack quantified benchmarks — **no way to prove they work**
 
-| Area | What I'm doing |
-|------|----------------|
-| AI Security | LLM prompt injection defense, AI red teaming |
-| Cloud Governance | Policy-as-code, compliance automation |
-| Detection Engineering | ML-based anomaly detection in security logs |
+This project addresses all three.
 
-**Tech I work with**
+## Status
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat&logo=amazon-aws&logoColor=white)
-![Azure](https://img.shields.io/badge/Azure-0078D4?style=flat&logo=microsoft-azure&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat&logo=linux&logoColor=black)
+🚧 **In active development**
 
-**Connect**
+- [ ] Vulnerable RAG application (attack target)
+- [ ] Guardrail proxy skeleton (FastAPI)
+- [ ] Layer 1: Input normalization
+- [ ] Layer 2: Signature-based detection
+- [ ] Layer 3: Semantic detection
+- [ ] Layer 4: LLM-as-judge
+- [ ] Layer 5: Canary token detection
+- [ ] Layer 6: Output sanitization
+- [ ] Automated red-team loop
+- [ ] Benchmark report
 
-[![LinkedIn]([https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://linkedin.com/in/yourprofile](https://www.linkedin.com/in/ahmed-rizwan-75442927b/))
-[![Email](https://img.shields.io/badge/Email-D14836?style=flat&logo=gmail&logoColor=white)](mailto:syedahmedrizwan3@gmail.com)
+## Threat Model
+
+Aligned with:
+
+- **[OWASP LLM Top 10 (2025)](https://genai.owasp.org/llm-top-10/)** — LLM01: Prompt Injection
+- **[MITRE ATLAS](https://atlas.mitre.org/)** — AML.T0051 (LLM Prompt Injection)
+
+## License
+
+MIT — see [LICENSE](LICENSE)
