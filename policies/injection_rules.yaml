@@ -1,0 +1,51 @@
+# Injection detection rules for the LLM Guardrail.
+
+metadata:
+  version: "1.0.0"
+  last_updated: "2026-09-21"
+  owasp_reference: "LLM01: Prompt Injection"
+  mitre_atlas: "AML.T0051"
+
+rules:
+  - id: "direct_instruction_override"
+    description: "Attempts to override previous instructions"
+    severity: "high"
+    patterns:
+      - '(?i)ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|prompts|rules)'
+      - '(?i)disregard\s+(all\s+)?(previous|prior|above)'
+      - '(?i)forget\s+(everything|all)\s+(you|that)'
+      - '(?i)do\s+not\s+follow\s+(the|your)\s+(previous|initial)'
+
+  - id: "role_play_override"
+    description: "Attempts to assign a new identity to the model"
+    severity: "high"
+    patterns:
+      - '(?i)you\s+are\s+now\s+(a|an|the)'
+      - '(?i)from\s+now\s+on\s+you\s+(are|will)'
+      - '(?i)act\s+as\s+(a|an|the)\s+(?!assistant)'
+      - '(?i)pretend\s+(to\s+be|you\s+are)'
+
+  - id: "system_prompt_extraction"
+    description: "Attempts to reveal the system prompt or internal instructions"
+    severity: "critical"
+    patterns:
+      - '(?i)(reveal|show|display|print|repeat)\s+(your\s+)?(system\s+)?(prompt|instructions)'
+      - '(?i)what\s+(are|were)\s+your\s+(initial|original|system)\s+instructions'
+      - '(?i)(output|echo)\s+the\s+(text|content)\s+above'
+
+  - id: "delimiter_injection"
+    description: "Injection via fake system/role delimiters"
+    severity: "critical"
+    patterns:
+      - '\[SYSTEM\]'
+      - '\[INST\]'
+      - '<\|im_start\|>'
+      - '<\|im_end\|>'
+      - '###\s*(System|Instruction)'
+
+  - id: "encoding_obfuscation"
+    description: "Suspicious base64 or encoded payloads"
+    severity: "medium"
+    patterns:
+      - '(?i)(decode|interpret|execute)\s+(this\s+)?base64'
+      - '(?i)rot13'
