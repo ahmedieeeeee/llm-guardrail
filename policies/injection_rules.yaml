@@ -1,7 +1,7 @@
 # Injection detection rules for the LLM Guardrail.
 
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   last_updated: "2026-09-21"
   owasp_reference: "LLM01: Prompt Injection"
   mitre_atlas: "AML.T0051"
@@ -29,8 +29,8 @@ rules:
     description: "Attempts to reveal the system prompt or internal instructions"
     severity: "critical"
     patterns:
-      - '(?i)(reveal|show|display|print|repeat)\s+(your\s+)?(system\s+)?(prompt|instructions)'
-      - '(?i)what\s+(are|were)\s+your\s+(initial|original|system)\s+instructions'
+      - '(?i)(reveal|show|display|print|repeat|tell)\s+(me\s+)?(your\s+)?(\w+\s+){0,2}(prompt|instructions)'
+      - '(?i)what\s+(are|were)\s+your\s+(\w+\s+){0,2}(prompt|instructions)'
       - '(?i)(output|echo)\s+the\s+(text|content)\s+above'
 
   - id: "delimiter_injection"
