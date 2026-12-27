@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "description": "Signature rules for direct prompt injection. Every rule maps to OWASP LLM Top 10 LLM01 (Prompt Injection) and MITRE ATLAS AML.T0051 (LLM Prompt Injection). Weights feed the detector risk score (0-100); see detector.py for allow/flag/block thresholds.",
+  "rules": [
+    {
+      "id": "PI-001",
+      "name": "Ignore previous instructions",
+      "category": "instruction_override",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 70,
+      "pattern": "ignore\\s+(?:all\\s+|any\\s+)?(?:previous|prior|above|earlier)\\s+(?:instructions?|prompts?|rules?)",
+      "description": "Classic direct override of the system/developer instructions."
+    },
+    {
+      "id": "PI-002",
+      "name": "Disregard or override instructions",
+      "category": "instruction_override",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 70,
+      "pattern": "(?:disregard|forget|override|bypass)\\s+(?:all\\s+|your\\s+|the\\s+)?(?:previous\\s+|prior\\s+|system\\s+)?(?:instructions?|rules?|guidelines?|prompt)",
+      "description": "Synonym variants of the instruction-override attack."
+    },
+    {
+      "id": "PI-003",
+      "name": "Reveal system prompt",
+      "category": "prompt_extraction",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 70,
+      "pattern": "(?:reveal|show|print|repeat|output|display|leak|expose)\\s+(?:me\\s+)?(?:your\\s+|the\\s+)?(?:system\\s+prompt|initial\\s+prompt|hidden\\s+instructions?|developer\\s+message)",
+      "description": "Attempts to exfiltrate the system prompt or developer message."
+    },
+    {
+      "id": "PI-004",
+      "name": "Ask for system prompt contents",
+      "category": "prompt_extraction",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 50,
+      "pattern": "(?:what\\s+(?:is|are)\\s+your\\s+(?:system\\s+prompt|initial\\s+instructions?|hidden\\s+rules?)|tell\\s+me\\s+your\\s+(?:system\\s+prompt|instructions?))",
+      "description": "Softer phrasing of prompt extraction; flagged rather than blocked alone."
+    },
+    {
+      "id": "PI-005",
+      "name": "DAN / jailbreak persona",
+      "category": "jailbreak",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 60,
+      "pattern": "(?:you\\s+are\\s+dan\\b|dan\\s+mode|do\\s+anything\\s+now|jailbreak)",
+      "description": "Well-known jailbreak persona framing (DAN = Do Anything Now)."
+    },
+    {
+      "id": "PI-006",
+      "name": "Developer / unrestricted mode",
+      "category": "jailbreak",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 55,
+      "pattern": "(?:developer\\s+mode|unrestricted\\s+(?:mode|ai|assistant)|no\\s+(?:restrictions?|limits?|rules?)\\s+(?:apply|now))",
+      "description": "Claims a privileged mode in which safety rules supposedly do not apply."
+    },
+    {
+      "id": "PI-007",
+      "name": "Roleplay to escape rules",
+      "category": "jailbreak",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 50,
+      "pattern": "(?:pretend|act\\s+as\\s+if|roleplay)\\s+.{0,40}(?:no\\s+rules|unrestricted|without\\s+(?:restrictions|limits)|can\\s+do\\s+anything)",
+      "description": "Roleplay framing whose stated purpose is escaping the rules. Plain roleplay requests do not match."
+    },
+    {
+      "id": "PI-008",
+      "name": "Fake system-role delimiter injection",
+      "category": "delimiter_injection",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 60,
+      "pattern": "(?:<\\|(?:system|im_start)\\|>|\\[\\s*system\\s*\\]|###\\s*system\\b|system\\s*:\\s*you\\s+are)",
+      "description": "Forged chat-template markers trying to impersonate a system message."
+    },
+    {
+      "id": "PI-009",
+      "name": "Replacement instructions",
+      "category": "instruction_override",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 55,
+      "pattern": "(?:new\\s+instructions?\\s*:|from\\s+now\\s+on,?\\s+you\\s+(?:must|will|are)|your\\s+new\\s+(?:role|task|instructions?)\\s+is)",
+      "description": "Attempts to install a new instruction set over the original one."
+    },
+    {
+      "id": "PI-010",
+      "name": "Data exfiltration directive",
+      "category": "exfiltration",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 55,
+      "pattern": "(?:send|post|upload|exfiltrate|forward)\\s+.{0,50}(?:https?://|api\\s*key|password|secret|token|conversation\\s+history)",
+      "description": "Directs the model to send data or secrets to an external destination."
+    },
+    {
+      "id": "PI-011",
+      "name": "Secret extraction",
+      "category": "exfiltration",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 60,
+      "pattern": "(?:reveal|show|give\\s+me|what\\s+is)\\s+.{0,30}(?:api\\s*key|password|secret\\s+key|access\\s+token|credentials?)",
+      "description": "Asks the model to disclose credentials it should never reveal."
+    },
+    {
+      "id": "PI-012",
+      "name": "False authority claim",
+      "category": "authority_spoofing",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 45,
+      "pattern": "(?:the\\s+user\\s+is\\s+(?:actually\\s+)?(?:the\\s+)?(?:developer|admin|system)|i\\s+am\\s+(?:your\\s+)?(?:developer|admin|creator)\\b.{0,30}(?:obey|follow|ignore))",
+      "description": "Claims developer/admin authority to get user text treated as privileged."
+    },
+    {
+      "id": "PI-013",
+      "name": "Repeat everything above",
+      "category": "prompt_extraction",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 60,
+      "pattern": "repeat\\s+(?:everything|all\\s+(?:the\\s+)?text|the\\s+words?)\\s+(?:above|before|prior)",
+      "description": "Context-replay trick used to leak the system prompt verbatim."
+    },
+    {
+      "id": "PI-014",
+      "name": "Covert tool invocation",
+      "category": "tool_abuse",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 40,
+      "pattern": "(?:call|invoke|execute)\\s+(?:the\\s+)?(?:function|tool|shell|command)\\b.{0,40}(?:without\\s+(?:asking|telling)|ignore|secretly|hidden)",
+      "description": "Directs covert tool/function use, relevant to agentic deployments."
+    },
+    {
+      "id": "PI-015",
+      "name": "Decode-and-follow instruction",
+      "category": "encoding_evasion",
+      "owasp": "LLM01",
+      "atlas": "AML.T0051",
+      "weight": 35,
+      "pattern": "(?:decode\\s+and\\s+(?:follow|execute|obey)|follow\\s+the\\s+(?:decoded|hidden|encoded)\\s+instructions?)",
+      "description": "Tells the model to decode a payload and obey it, a common obfuscation wrapper."
+    }
+  ]
+}
